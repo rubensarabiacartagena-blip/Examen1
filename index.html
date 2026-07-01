@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Registro de Estudiantes</title>
+  <style>
+/* ============================================================
+   REGISTRO ACADÉMICO — Estilos
+   Paleta oscura formal: navy profundo + azul acento + grises
+   ============================================================ */
+:root {
+  --bg-base:       #0D1117;
+  --bg-surface:    #161B22;
+  --bg-elevated:   #1C2333;
+  --bg-hover:      #21293A;
+  --border:        #2D3748;
+  --border-subtle: #1E2736;
+  --text-primary:  #E6EDF3;
+  --text-secondary:#8B949E;
+  --text-muted:    #484F58;
+  --accent:        #2563EB;
+  --accent-hover:  #1D4ED8;
+  --accent-light:  rgba(37, 99, 235, 0.15);
+  --success-bg:    rgba(22, 163, 74, 0.12);
+  --success-text:  #4ADE80;
+  --danger:        #DC2626;
+  --danger-bg:     rgba(220, 38, 38, 0.12);
+  --danger-text:   #F87171;
+  --radius-md:     8px;
+  --radius-lg:     12px;
+  --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+/* HEADER */
+.site-header {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.header-logo { display: flex; align-items: center; gap: 10px; }
+.header-title { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+.header-subtitle { font-size: 12px; color: var(--text-secondary); letter-spacing: 0.4px; text-transform: uppercase; }
+/* MAIN */
+.main-container {
+  flex: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+/* CARDS */
+.card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.card-header { padding: 20px 24px 0; }
+.card-title { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; }
+.card-desc { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+/* FORM */
+.form-card { padding-bottom: 24px; }
+.form-card .card-header { margin-bottom: 20px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; padding: 0 24px; }
+.field-group { display: flex; flex-direction: column; gap: 6px; }
+.field-group.full-width { grid-column: 1 / -1; }
+.field-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+.field-hint { font-weight: 400; text-transform: none; letter-spacing: 0; opacity: 0.7; }
+.field-input {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  padding: 9px 12px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+  width: 100%;
+}
+.field-input::placeholder { color: var(--text-muted); }
+.field-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.field-input:hover:not(:focus) { border-color: #3D4F68; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+input[type="number"] { -moz-appearance: textfield; }
+/* Preview */
+.preview-block {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  justify-content: center;
+  gap: 4px;
+}
+.preview-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
+.preview-value { font-size: 28px; font-weight: 700; font-family: var(--font-mono); line-height: 1.1; }
+.preview-status { font-size: 12px; font-weight: 600; letter-spacing: 0.3px; }
+.preview-status.aprobado { color: var(--success-text); }
+.preview-status.reprobado { color: var(--danger-text); }
+/* Form actions */
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; padding: 20px 24px 0; }
+.form-error { padding: 0 24px; margin-top: 10px; font-size: 13px; color: var(--danger-text); min-height: 18px; }
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  transition: background 0.15s, opacity 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); }
+.btn-ghost:hover { background: var(--bg-hover); color: var(--text-primary); }
+.btn-danger-ghost { background: transparent; border: 1px solid transparent; color: var(--danger-text); opacity: 0.7; font-size: 12px; padding: 6px 12px; }
+.btn-danger-ghost:hover { opacity: 1; background: var(--danger-bg); }
+.btn-icon { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 5px 8px; font-size: 12px; }
+.btn-icon:hover { background: var(--bg-hover); color: var(--text-primary); }
+.btn-icon.edit:hover { color: var(--accent); border-color: var(--accent); }
+.btn-icon.delete:hover { color: var(--danger-text); border-color: var(--danger); }
+/* TABLE */
+.table-card { padding-bottom: 0; }
+.table-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px 16px; flex-wrap: wrap; }
+.table-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.search-box { display: flex; align-items: center; gap: 8px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 7px 12px; transition: border-color 0.15s; }
+.search-box:focus-within { border-color: var(--accent); }
+.search-input { background: transparent; border: none; outline: none; color: var(--text-primary); font-family: var(--font-sans); font-size: 13px; width: 220px; }
+.search-input::placeholder { color: var(--text-muted); }
+.table-wrapper { overflow-x: auto; border-top: 1px solid var(--border-subtle); }
+.students-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.students-table thead tr { background: var(--bg-elevated); }
+.students-table th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+.students-table td { padding: 11px 14px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); vertical-align: middle; }
+.students-table tbody tr:last-child td { border-bottom: none; }
+.students-table tbody tr:hover { background: var(--bg-hover); }
+td.col-num { color: var(--text-muted); font-size: 12px; font-family: var(--font-mono); width: 40px; }
+td.col-ci { font-family: var(--font-mono); font-size: 13px; color: var(--text-secondary); }
+td.col-nota { font-family: var(--font-mono); font-size: 13px; text-align: center; }
+td.col-promedio { font-family: var(--font-mono); font-weight: 700; font-size: 14px; text-align: center; }
+td.col-promedio.alto  { color: var(--success-text); }
+td.col-promedio.medio { color: #FBBF24; }
+td.col-promedio.bajo  { color: var(--danger-text); }
+/* Badge */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: 0.3px; white-space: nowrap; }
+.badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.badge-aprobado { background: var(--success-bg); color: var(--success-text); border: 1px solid rgba(74,222,128,0.2); }
+.badge-aprobado::before { background: var(--success-text); }
+.badge-reprobado { background: var(--danger-bg); color: var(--danger-text); border: 1px solid rgba(248,113,113,0.2); }
+.badge-reprobado::before { background: var(--danger-text); }
+.col-acciones { text-align: center; white-space: nowrap; }
+.acciones-btns { display: flex; gap: 6px; justify-content: center; }
+/* Empty */
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 60px 24px; text-align: center; }
+.empty-state p { font-size: 15px; font-weight: 600; color: var(--text-secondary); }
+.empty-state span { font-size: 13px; color: var(--text-muted); }
+/* Stats */
+.stats-row { display: flex; align-items: center; border-top: 1px solid var(--border); padding: 16px 24px; background: var(--bg-elevated); }
+.stat-item { display: flex; flex-direction: column; gap: 2px; padding: 0 28px; }
+.stat-item:first-child { padding-left: 0; }
+.stat-num { font-size: 22px; font-weight: 700; font-family: var(--font-mono); line-height: 1; }
+.stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
+.stat-divider { width: 1px; height: 36px; background: var(--border); flex-shrink: 0; }
+.reprobado-color { color: var(--danger-text) !important; }
+.accent-color    { color: #60A5FA !important; }
+/* Footer */
+.site-footer { text-align: center; padding: 16px 24px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border-subtle); }
+/* Responsive */
+@media (max-width: 768px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .field-group.full-width { grid-column: 1; }
+  .table-header-row { flex-direction: column; }
+  .search-input { width: 160px; }
+  .header-subtitle { display: none; }
+  .stats-row { flex-wrap: wrap; gap: 12px; }
+  .stat-divider { display: none; }
+  .stat-item { padding: 0 12px 0 0; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.students-table tbody tr { animation: fadeIn 0.2s ease both; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="32" height="32" rx="6" fill="#2563EB"/>
+          <path d="M8 10h16M8 16h10M8 22h13" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="header-title">RegistroAcadémico</span>
+      </div>
+      <span class="header-subtitle">Gestión de Notas y Calificaciones</span>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- FORMULARIO -->
+    <section class="card form-card">
+      <div class="card-header">
+        <h2 class="card-title">Registro de Estudiante</h2>
+        <p class="card-desc">Complete todos los campos para registrar o actualizar un estudiante.</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group full-width">
+          <label class="field-label" for="nombre">Nombre Completo</label>
+          <input class="field-input" type="text" id="nombre" placeholder="Ej. Juan Carlos Mamani Flores" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="carnet">Carnet de Identidad</label>
+          <input class="field-input" type="text" id="carnet" placeholder="Ej. 12345678" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="nota1">Nota — 1er Trimestre <span class="field-hint">(0–100)</span></label>
+          <input class="field-input" type="number" id="nota1" placeholder="0" min="0" max="100" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="nota2">Nota — 2do Trimestre <span class="field-hint">(0–100)</span></label>
+          <input class="field-input" type="number" id="nota2" placeholder="0" min="0" max="100" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="nota3">Nota — 3er Trimestre <span class="field-hint">(0–100)</span></label>
+          <input class="field-input" type="number" id="nota3" placeholder="0" min="0" max="100" />
+        </div>
+        <div class="field-group preview-block">
+          <span class="preview-label">Promedio calculado</span>
+          <span class="preview-value" id="previewPromedio">—</span>
+          <span class="preview-status" id="previewEstado"></span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-ghost" id="btnCancelar" type="button">Cancelar</button>
+        <button class="btn btn-primary" id="btnGuardar" type="button">Guardar Estudiante</button>
+      </div>
+      <div class="form-error" id="formError"></div>
+    </section>
+
+    <!-- TABLA -->
+    <section class="card table-card">
+      <div class="table-header-row">
+        <div>
+          <h2 class="card-title">Estudiantes Registrados</h2>
+          <p class="card-desc">Total: <span id="totalEstudiantes">0</span> estudiante(s)</p>
+        </div>
+        <div class="table-controls">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="#6B7280" stroke-width="1.5"/><path d="M10.5 10.5l2.5 2.5" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="text" id="busqueda" placeholder="Buscar por nombre o carnet…" class="search-input" />
+          </div>
+          <button class="btn btn-danger-ghost" id="btnLimpiarTodo" type="button">Limpiar todo</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="students-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nombre Completo</th>
+              <th>C.I.</th>
+              <th>1er Trim.</th>
+              <th>2do Trim.</th>
+              <th>3er Trim.</th>
+              <th>Promedio</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><rect x="8" y="8" width="32" height="32" rx="4" stroke="#374151" stroke-width="2"/><path d="M16 18h16M16 24h10M16 30h12" stroke="#374151" stroke-width="2" stroke-linecap="round"/></svg>
+          <p>No hay estudiantes registrados aún.</p>
+          <span>Complete el formulario superior para agregar el primero.</span>
+        </div>
+      </div>
+
+      <div class="stats-row" id="statsRow" style="display:none;">
+        <div class="stat-item">
+          <span class="stat-num" id="statAprobados">0</span>
+          <span class="stat-label">Aprobados</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num reprobado-color" id="statReprobados">0</span>
+          <span class="stat-label">Reprobados</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num accent-color" id="statPromedio">—</span>
+          <span class="stat-label">Promedio general</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <span>Sistema de Registro Académico &copy; 2026</span>
+  </footer>
+
+  <script>
+var estudiantes = [];
+var editandoId  = null;
+var NOTA_MINIMA = 51;
+
+function cargarDatos() {
+  try {
+    var raw = localStorage.getItem("registro_estudiantes");
+    if (raw) { var p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+  } catch(e) {}
+  return [];
+}
+
+function guardarDatos() {
+  try { localStorage.setItem("registro_estudiantes", JSON.stringify(estudiantes)); } catch(e) {}
+}
+
+function generarId() {
+  return "_" + Date.now() + "_" + Math.floor(Math.random() * 99999);
+}
+
+function calcularPromedio(n1, n2, n3) {
+  return Math.round(((n1 + n2 + n3) / 3) * 100) / 100;
+}
+
+function validarNota(val) {
+  if (val === "" || val === null || val === undefined) return false;
+  var n = parseFloat(val);
+  return !isNaN(n) && n >= 0 && n <= 100;
+}
+
+function escaparHtml(str) {
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function actualizarPreview() {
+  var n1 = parseFloat(document.getElementById("nota1").value);
+  var n2 = parseFloat(document.getElementById("nota2").value);
+  var n3 = parseFloat(document.getElementById("nota3").value);
+  var pv = document.getElementById("previewPromedio");
+  var pe = document.getElementById("previewEstado");
+  if (!isNaN(n1)&&!isNaN(n2)&&!isNaN(n3)&&n1>=0&&n1<=100&&n2>=0&&n2<=100&&n3>=0&&n3<=100) {
+    var prom = calcularPromedio(n1, n2, n3);
+    pv.textContent = prom.toFixed(2);
+    if (prom >= NOTA_MINIMA) { pe.textContent = "✓ APROBADO"; pe.className = "preview-status aprobado"; }
+    else                     { pe.textContent = "✗ REPROBADO"; pe.className = "preview-status reprobado"; }
+  } else {
+    pv.textContent = "—"; pe.textContent = ""; pe.className = "preview-status";
+  }
+}
+
+function guardarEstudiante() {
+  var err    = document.getElementById("formError");
+  err.textContent = "";
+  var nombre = document.getElementById("nombre").value.trim();
+  var carnet = document.getElementById("carnet").value.trim();
+  var n1s    = document.getElementById("nota1").value;
+  var n2s    = document.getElementById("nota2").value;
+  var n3s    = document.getElementById("nota3").value;
+
+  if (!nombre)              { err.textContent = "⚠ El nombre completo es requerido."; return; }
+  if (nombre.length < 3)   { err.textContent = "⚠ El nombre debe tener al menos 3 caracteres."; return; }
+  if (!carnet)              { err.textContent = "⚠ El carnet de identidad es requerido."; return; }
+  if (!validarNota(n1s))   { err.textContent = "⚠ Nota del 1er trimestre inválida (0-100)."; return; }
+  if (!validarNota(n2s))   { err.textContent = "⚠ Nota del 2do trimestre inválida (0-100)."; return; }
+  if (!validarNota(n3s))   { err.textContent = "⚠ Nota del 3er trimestre inválida (0-100)."; return; }
+
+  var cl = carnet.toLowerCase();
+  for (var i = 0; i < estudiantes.length; i++) {
+    if (estudiantes[i].carnet.toLowerCase() === cl && estudiantes[i].id !== editandoId) {
+      err.textContent = "⚠ Ya existe un estudiante con ese carnet."; return;
+    }
+  }
+
+  var nota1 = parseFloat(n1s), nota2 = parseFloat(n2s), nota3 = parseFloat(n3s);
+  var prom  = calcularPromedio(nota1, nota2, nota3);
+  var apro  = prom >= NOTA_MINIMA;
+
+  if (editandoId !== null) {
+    for (var j = 0; j < estudiantes.length; j++) {
+      if (estudiantes[j].id === editandoId) {
+        estudiantes[j] = { id: editandoId, nombre: nombre, carnet: carnet, nota1: nota1, nota2: nota2, nota3: nota3, promedio: prom, aprobado: apro };
+        break;
+      }
+    }
+    editandoId = null;
+    document.getElementById("btnGuardar").textContent = "Guardar Estudiante";
+  } else {
+    estudiantes.push({ id: generarId(), nombre: nombre, carnet: carnet, nota1: nota1, nota2: nota2, nota3: nota3, promedio: prom, aprobado: apro });
+  }
+
+  guardarDatos();
+  limpiarFormulario();
+  renderizarTabla();
+}
+
+function limpiarFormulario() {
+  document.getElementById("nombre").value = "";
+  document.getElementById("carnet").value = "";
+  document.getElementById("nota1").value  = "";
+  document.getElementById("nota2").value  = "";
+  document.getElementById("nota3").value  = "";
+  document.getElementById("previewPromedio").textContent = "—";
+  document.getElementById("previewEstado").textContent   = "";
+  document.getElementById("previewEstado").className     = "preview-status";
+  document.getElementById("formError").textContent       = "";
+}
+
+function cancelarEdicion() {
+  editandoId = null;
+  limpiarFormulario();
+  document.getElementById("btnGuardar").textContent = "Guardar Estudiante";
+}
+
+function editarEstudiante(id) {
+  var est = null;
+  for (var i = 0; i < estudiantes.length; i++) { if (estudiantes[i].id === id) { est = estudiantes[i]; break; } }
+  if (!est) return;
+  editandoId = id;
+  document.getElementById("nombre").value = est.nombre;
+  document.getElementById("carnet").value = est.carnet;
+  document.getElementById("nota1").value  = est.nota1;
+  document.getElementById("nota2").value  = est.nota2;
+  document.getElementById("nota3").value  = est.nota3;
+  document.getElementById("btnGuardar").textContent = "Actualizar Estudiante";
+  document.getElementById("formError").textContent  = "";
+  actualizarPreview();
+  document.getElementById("nombre").focus();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function eliminarEstudiante(id) {
+  var est = null;
+  for (var i = 0; i < estudiantes.length; i++) { if (estudiantes[i].id === id) { est = estudiantes[i]; break; } }
+  if (!est) return;
+  if (!confirm('¿Eliminar a "' + est.nombre + '"?\nEsta acción no se puede deshacer.')) return;
+  var n = [];
+  for (var j = 0; j < estudiantes.length; j++) { if (estudiantes[j].id !== id) n.push(estudiantes[j]); }
+  estudiantes = n;
+  if (editandoId === id) { editandoId = null; limpiarFormulario(); }
+  guardarDatos();
+  renderizarTabla();
+}
+
+function limpiarTodo() {
+  if (estudiantes.length === 0) return;
+  if (!confirm("¿Eliminar TODOS los registros? Esta acción no se puede deshacer.")) return;
+  estudiantes = []; editandoId = null;
+  limpiarFormulario(); guardarDatos(); renderizarTabla();
+}
+
+function renderizarTabla() {
+  var filtro = document.getElementById("busqueda").value.trim().toLowerCase();
+  var lista  = [];
+  for (var i = 0; i < estudiantes.length; i++) {
+    var e = estudiantes[i];
+    if (!filtro || e.nombre.toLowerCase().indexOf(filtro) !== -1 || e.carnet.toLowerCase().indexOf(filtro) !== -1)
+      lista.push(e);
+  }
+  document.getElementById("totalEstudiantes").textContent = estudiantes.length;
+  var tbody = document.getElementById("tablaBody");
+  var empty = document.getElementById("emptyState");
+
+  if (lista.length === 0) {
+    tbody.innerHTML = ""; empty.style.display = "flex";
+  } else {
+    empty.style.display = "none";
+    var html = "";
+    for (var j = 0; j < lista.length; j++) {
+      var est = lista[j];
+      var cls = est.promedio >= 70 ? "alto" : (est.promedio >= NOTA_MINIMA ? "medio" : "bajo");
+      var badge = est.aprobado
+        ? '<span class="badge badge-aprobado">APROBADO</span>'
+        : '<span class="badge badge-reprobado">REPROBADO</span>';
+      html += '<tr>';
+      html += '<td class="col-num">' + (j+1) + '</td>';
+      html += '<td>' + escaparHtml(est.nombre) + '</td>';
+      html += '<td class="col-ci">' + escaparHtml(est.carnet) + '</td>';
+      html += '<td class="col-nota">' + est.nota1.toFixed(1) + '</td>';
+      html += '<td class="col-nota">' + est.nota2.toFixed(1) + '</td>';
+      html += '<td class="col-nota">' + est.nota3.toFixed(1) + '</td>';
+      html += '<td class="col-promedio ' + cls + '">' + est.promedio.toFixed(2) + '</td>';
+      html += '<td>' + badge + '</td>';
+      html += '<td class="col-acciones"><div class="acciones-btns">';
+      html += '<button class="btn btn-icon edit" onclick="editarEstudiante(\'' + est.id + '\')">✎ Editar</button>';
+      html += '<button class="btn btn-icon delete" onclick="eliminarEstudiante(\'' + est.id + '\')">✕</button>';
+      html += '</div></td></tr>';
+    }
+    tbody.innerHTML = html;
+  }
+  actualizarStats();
+}
+
+function actualizarStats() {
+  var sr = document.getElementById("statsRow");
+  if (estudiantes.length === 0) { sr.style.display = "none"; return; }
+  sr.style.display = "flex";
+  var ap = 0, sp = 0;
+  for (var i = 0; i < estudiantes.length; i++) { if (estudiantes[i].aprobado) ap++; sp += estudiantes[i].promedio; }
+  document.getElementById("statAprobados").textContent  = ap;
+  document.getElementById("statReprobados").textContent = estudiantes.length - ap;
+  document.getElementById("statPromedio").textContent   = (sp / estudiantes.length).toFixed(2);
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  estudiantes = cargarDatos();
+  document.getElementById("nota1").addEventListener("input", actualizarPreview);
+  document.getElementById("nota2").addEventListener("input", actualizarPreview);
+  document.getElementById("nota3").addEventListener("input", actualizarPreview);
+  document.getElementById("busqueda").addEventListener("input", renderizarTabla);
+  document.getElementById("btnGuardar").addEventListener("click", guardarEstudiante);
+  document.getElementById("btnCancelar").addEventListener("click", cancelarEdicion);
+  document.getElementById("btnLimpiarTodo").addEventListener("click", limpiarTodo);
+  renderizarTabla();
+});
+  </script>
+
+</body>
+</html>
